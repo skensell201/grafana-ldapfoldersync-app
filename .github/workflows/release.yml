@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Read plugin id and version
+        id: meta
+        run: |
+          echo "id=$(node -p "require('./src/plugin.json').id")" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches package.json version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "${{ steps.meta.outputs.version }}" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version ${{ steps.meta.outputs.version }}" >&2
+            exit 1
+          fi
+
+      - name: Build frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build backend (all platforms)
+        run: |
+          go install github.com/magefile/mage@latest
+          mage -v buildAll
+
+      - name: Package archive
+        id: pkg
+        run: |
+          id="${{ steps.meta.outputs.id }}"
+          version="${{ steps.meta.outputs.version }}"
+          zip="${id}-${version}.zip"
+          rm -rf "$id" && mkdir -p "$id"
+          cp -r dist/* "$id/"
+          zip -r "$zip" "$id"
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+
+      - name: Create / update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.pkg.outputs.zip }}
+          generate_release_notes: true

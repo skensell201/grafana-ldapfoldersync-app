@@ -1,0 +1,31 @@
+apiVersion: 1
+
+# Example provisioning for the LDAP Folder Sync app.
+# Enables the app and (optionally) pre-fills its settings. All values below are
+# placeholders — replace them, or drop jsonData/secureJsonData and configure the
+# plugin in the UI instead. Secrets support env interpolation (e.g. $MY_TOKEN).
+apps:
+  - type: iksoftware-ldapfoldersync-app
+    org_id: 1
+    disabled: false
+    jsonData:
+      grafanaAPI:
+        grafanaBaseURL: http://localhost:3000
+      ldap:
+        # Read the connection from Grafana's own ldap.toml:
+        ldapUseToml: true
+        ldapTomlPath: /etc/grafana/ldap.toml
+        ldapNestedGroups: true
+        # ...or set ldapUseToml=false and fill these instead:
+        # ldapHost: dc01.example.com
+        # ldapPort: 636
+        # ldapUseTLS: true
+        # ldapBindDN: CN=svc-grafana,OU=ServiceAccounts,DC=example,DC=com
+        # ldapBaseDN: DC=example,DC=com
+        # ldapUserLoginAttr: sAMAccountName
+        # ldapEmailAttr: mail
+      syncIntervalMinutes: 15
+      mappings: []
+    secureJsonData:
+      grafanaServiceToken: $GRAFANA_SERVICE_TOKEN
+      # ldapBindPassword: $LDAP_BIND_PASSWORD   # only needed when ldapUseToml=false

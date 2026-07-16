@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "app",
+  "name": "LDAP Folder Sync",
+  "id": "iksoftware-ldapfoldersync-app",
+  "info": {
+    "keywords": [
+      "app",
+      "ldap",
+      "active directory",
+      "folders",
+      "permissions",
+      "rbac"
+    ],
+    "description": "Maps Active Directory / LDAP groups to Grafana folder permissions inside a single organization. An OSS-compatible alternative to Enterprise Team Sync.",
+    "author": {
+      "name": "Ivan Kostin"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [
+      {
+        "name": "Repository",
+        "url": "https://github.com/skensell201/grafana-ldapfoldersync-app"
+      },
+      {
+        "name": "License",
+        "url": "https://github.com/skensell201/grafana-ldapfoldersync-app/blob/main/LICENSE"
+      }
+    ],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "includes": [
+    {
+      "type": "page",
+      "name": "Group → Folder mappings",
+      "path": "/a/iksoftware-ldapfoldersync-app",
+      "role": "Admin",
+      "addToNav": true,
+      "defaultNav": true
+    }
+  ],
+  "dependencies": {
+    "grafanaDependency": ">=10.0.0",
+    "plugins": []
+  },
+  "executable": "gpx_ldapfoldersync",
+  "backend": true
+}
